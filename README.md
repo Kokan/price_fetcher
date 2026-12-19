@@ -74,16 +74,18 @@ files when new prices are available.
 Use `--currency-pair BASE:QUOTE` to override the stored exchange-rate pairs.
 
 Fetch and store monthly Hungarian inflation (Eurostat HICP `prc_hicp_minr`,
-index `2025=100`, stored as `CPI` in `HUF` under `prices/<year>/cpi.beancount`):
+index `2025=100`, stored as `CPI` in `HUF` and converted to `EUR` and `USD`
+using Eurostat monthly average FX rates `ert_bil_eur_m` under
+`prices/<year>/cpi.beancount`):
 
 ```bash
 poetry run python fetch_inflation.py
 ```
 
-Override the start month or preview directives without writing files:
+Override the start month, target currencies, or preview directives without writing files:
 
 ```bash
-poetry run python fetch_inflation.py --since 2023-01 --dry-run
+poetry run python fetch_inflation.py --since 2023-01 --target-currency EUR --target-currency USD --dry-run
 ```
 
 Validate generated Beancount files with:
