@@ -1,5 +1,6 @@
 include "OTP.beancount"
 include "amd.beancount"
+include "cpi.beancount"
 include "csh.beancount"
 include "eudv.beancount"
 include "eur.beancount"

@@ -1,3 +1,4 @@
+include "cpi.beancount"
 include "csh.beancount"
 include "eudv.beancount"
 include "eur.beancount"
