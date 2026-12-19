@@ -88,6 +88,8 @@ Override the start month, target currencies, or preview directives without writi
 poetry run python fetch_inflation.py --since 2023-01 --target-currency EUR --target-currency USD --dry-run
 ```
 
+The `fetch-inflation.yml` GitHub Actions workflow runs weekly (Sundays at 12:00 UTC) and commits changed CPI files when new monthly data is available.
+
 Validate generated Beancount files with:
 
 ```bash

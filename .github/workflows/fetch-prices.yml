@@ -31,10 +31,6 @@ jobs:
       - name: Fetch and store prices
         run: uv run python store_prices.py
 
-      - name: Fetch and store Hungarian inflation (CPI)
-        continue-on-error: true
-        run: uv run python fetch_inflation.py
-
       - name: Validate generated Beancount files
         run: uv run python validate_prices.py
 

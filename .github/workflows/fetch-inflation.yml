@@ -1,0 +1,63 @@
+name: Fetch Weekly Inflation (CPI)
+
+on:
+  schedule:
+    - cron: "0 12 * * 0"  # Runs every Sunday at 12:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-inflation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Fetch and store Hungarian inflation (CPI)
+        run: uv run python fetch_inflation.py
+
+      - name: Validate generated Beancount files
+        run: uv run python validate_prices.py
+
+      - name: Commit or Print Inflation Updates
+        run: |
+          shopt -s nullglob
+          cpi_files=(prices/main.beancount prices/[0-9][0-9][0-9][0-9]/cpi.beancount prices/[0-9][0-9][0-9][0-9]/main.beancount)
+
+          if [ ${#cpi_files[@]} -eq 0 ]; then
+            echo "No inflation files were generated."
+            exit 0
+          fi
+
+          git add -- "${cpi_files[@]}"
+
+          if git diff --cached --quiet; then
+            echo "No inflation updates detected."
+            exit 0
+          fi
+
+          if [ "$GITHUB_REF_NAME" == "master" ]; then
+            echo "On master branch: Committing updates..."
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update monthly inflation (CPI)"
+            git push
+          else
+            echo "Not on master branch ($GITHUB_REF_NAME): Printing diff instead of committing."
+            git diff --cached --color
+          fi
