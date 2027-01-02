@@ -1,3 +1,4 @@
+include "2022/main.beancount"
 include "2023/main.beancount"
 include "2024/main.beancount"
 include "2025/main.beancount"
